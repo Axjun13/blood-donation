@@ -1,0 +1,3249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BloodLink — Save Lives, Connect Hearts</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ─── RESET & BASE ─────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --red: #e8192c;
+        --red-dark: #a8001a;
+        --red-glow: rgba(232, 25, 44, 0.35);
+        --cream: #fff5ee;
+        --ink: #0e0b0c;
+        --ink2: #2a1f21;
+        --muted: #8c7375;
+        --card-bg: #1a0e10;
+        --card-border: #2e1a1e;
+        --glass: rgba(255, 245, 238, 0.04);
+        --glass-b: rgba(255, 245, 238, 0.1);
+        --success: #28c76f;
+        --warn: #ff9f43;
+        --r: 14px;
+        --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #0a0608;
+        color: var(--cream);
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      /* ─── CUSTOM CURSOR ─────────────────────────────────────────── */
+      #cursor {
+        position: fixed;
+        z-index: 9999;
+        pointer-events: none;
+        width: 12px;
+        height: 12px;
+        background: var(--red);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.2s,
+          height 0.2s,
+          opacity 0.2s;
+        mix-blend-mode: screen;
+      }
+      #cursor-ring {
+        position: fixed;
+        z-index: 9998;
+        pointer-events: none;
+        width: 36px;
+        height: 36px;
+        border: 1.5px solid var(--red);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: all 0.15s ease;
+        opacity: 0.5;
+      }
+      body:hover #cursor {
+        opacity: 1;
+      }
+      a:hover ~ #cursor,
+      button:hover ~ #cursor {
+        width: 20px;
+        height: 20px;
+      }
+
+      /* ─── SCROLLBAR ──────────────────────────────────────────────── */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0a0608;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--red);
+        border-radius: 2px;
+      }
+
+      /* ─── UTILITY ────────────────────────────────────────────────── */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      .flex {
+        display: flex;
+      }
+      .flex-col {
+        flex-direction: column;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .justify-center {
+        justify-content: center;
+      }
+      .gap-sm {
+        gap: 0.75rem;
+      }
+      .gap-md {
+        gap: 1.25rem;
+      }
+      .gap-lg {
+        gap: 2rem;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .w-full {
+        width: 100%;
+      }
+
+      /* ─── BACKGROUND EFFECTS ─────────────────────────────────────── */
+      .bg-noise {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: 0.025;
+      }
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(232, 25, 44, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(232, 25, 44, 0.04) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        filter: blur(100px);
+        opacity: 0.18;
+      }
+      .orb-1 {
+        width: 600px;
+        height: 600px;
+        background: var(--red);
+        top: -200px;
+        right: -150px;
+        animation: orbFloat 12s ease-in-out infinite;
+      }
+      .orb-2 {
+        width: 400px;
+        height: 400px;
+        background: #6b0010;
+        bottom: -100px;
+        left: -100px;
+        animation: orbFloat 16s ease-in-out infinite reverse;
+      }
+      @keyframes orbFloat {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(40px, 30px) scale(1.1);
+        }
+      }
+
+      /* ─── NAVBAR ─────────────────────────────────────────────────── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2.5rem;
+        background: rgba(10, 6, 8, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--card-border);
+        transition: var(--transition);
+      }
+      nav.scrolled {
+        padding: 0.75rem 2.5rem;
+      }
+      .logo {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        color: var(--cream);
+      }
+      .logo-drop {
+        color: var(--red);
+        animation: pulse 2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(0.94);
+        }
+      }
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: color 0.2s;
+        position: relative;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 1.5px;
+        background: var(--red);
+        transition: width 0.3s;
+      }
+      .nav-links a:hover {
+        color: var(--cream);
+      }
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+      .nav-cta {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        padding: 0.55rem 1.4rem;
+        border-radius: 50px;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: none;
+        transition:
+          background 0.2s,
+          transform 0.15s,
+          box-shadow 0.2s;
+        box-shadow: 0 0 20px var(--red-glow);
+      }
+      .nav-cta:hover {
+        background: var(--red-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 30px var(--red-glow);
+      }
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        cursor: none;
+        background: none;
+        border: none;
+        padding: 4px;
+      }
+      .hamburger span {
+        display: block;
+        width: 22px;
+        height: 2px;
+        background: var(--cream);
+        border-radius: 2px;
+        transition: var(--transition);
+      }
+
+      /* ─── HERO ──────────────────────────────────────────────────── */
+      #hero {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 8rem 2.5rem 4rem;
+        overflow: hidden;
+      }
+      .hero-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(232, 25, 44, 0.12);
+        border: 1px solid rgba(232, 25, 44, 0.25);
+        color: var(--red);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.9rem;
+        border-radius: 50px;
+        margin-bottom: 1.5rem;
+        animation: fadeUp 0.6s 0.1s both;
+      }
+      .hero-badge-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--red);
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+      }
+      .hero-title {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2.8rem, 5.5vw, 5rem);
+        font-weight: 800;
+        line-height: 1.05;
+        animation: fadeUp 0.6s 0.2s both;
+      }
+      .hero-title em {
+        font-style: normal;
+        color: var(--red);
+        position: relative;
+      }
+      .hero-title em::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--red), transparent);
+      }
+      .hero-sub {
+        color: var(--muted);
+        font-size: 1.1rem;
+        line-height: 1.7;
+        margin-top: 1.25rem;
+        max-width: 480px;
+        animation: fadeUp 0.6s 0.3s both;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+        animation: fadeUp 0.6s 0.4s both;
+      }
+      .btn-primary {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: none;
+        transition: all 0.2s;
+        box-shadow: 0 0 30px var(--red-glow);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .btn-primary:hover {
+        background: var(--red-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 40px var(--red-glow);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--cream);
+        border: 1.5px solid var(--card-border);
+        padding: 0.78rem 2rem;
+        border-radius: 50px;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 500;
+        font-size: 1rem;
+        cursor: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .btn-outline:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+
+      /* Hero Stats */
+      .hero-stats {
+        display: flex;
+        gap: 2rem;
+        margin-top: 3rem;
+        animation: fadeUp 0.6s 0.5s both;
+      }
+      .stat {
+        display: flex;
+        flex-direction: column;
+      }
+      .stat-num {
+        font-family: "Syne", sans-serif;
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--cream);
+      }
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* Hero Visual */
+      .hero-visual {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        animation: fadeUp 0.8s 0.3s both;
+      }
+      .hero-ring {
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        border: 1.5px solid var(--card-border);
+        position: relative;
+        animation: rotate 30s linear infinite;
+      }
+      .hero-ring::before {
+        content: "";
+        position: absolute;
+        inset: 20px;
+        border-radius: 50%;
+        border: 1px dashed rgba(232, 25, 44, 0.2);
+        animation: rotate 20s linear infinite reverse;
+      }
+      .hero-ring-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--red);
+        border-radius: 50%;
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%) translateY(-50%);
+        box-shadow: 0 0 12px var(--red);
+      }
+      @keyframes rotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .hero-card-float {
+        position: absolute;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        padding: 1rem 1.25rem;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+      .hero-card-float.c1 {
+        top: 10%;
+        right: -40px;
+        animation: floatCard 4s ease-in-out infinite;
+      }
+      .hero-card-float.c2 {
+        bottom: 15%;
+        left: -40px;
+        animation: floatCard 4s ease-in-out infinite 2s;
+      }
+      @keyframes floatCard {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+      .float-blood {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+      .float-type {
+        font-family: "Syne", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--red);
+      }
+      .float-name {
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .float-avail {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.7rem;
+        margin-top: 0.3rem;
+      }
+      .dot-green {
+        width: 6px;
+        height: 6px;
+        background: var(--success);
+        border-radius: 50%;
+      }
+      .heart-center {
+        position: absolute;
+        font-size: 3rem;
+        animation: heartbeat 1.8s ease-in-out infinite;
+      }
+      @keyframes heartbeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        15% {
+          transform: scale(1.2);
+        }
+        30% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.1);
+        }
+      }
+
+      /* ─── SECTION SHARED ─────────────────────────────────────────── */
+      section {
+        position: relative;
+        z-index: 1;
+      }
+      .section-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2.5rem;
+      }
+      .section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--red);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .section-label::before {
+        content: "";
+        width: 20px;
+        height: 1.5px;
+        background: var(--red);
+      }
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2rem, 3.5vw, 3rem);
+        font-weight: 800;
+        line-height: 1.15;
+      }
+      .section-sub {
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+        margin-top: 0.75rem;
+      }
+
+      /* ─── BLOOD DROP TICKER ───────────────────────────────────────── */
+      .ticker-wrap {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(232, 25, 44, 0.08),
+          transparent
+        );
+        border-top: 1px solid var(--card-border);
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.7rem 0;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+      }
+      .ticker-inner {
+        display: flex;
+        gap: 3rem;
+        white-space: nowrap;
+        animation: ticker 20s linear infinite;
+        width: max-content;
+      }
+      .ticker-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .ticker-item strong {
+        color: var(--red);
+      }
+      @keyframes ticker {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* ─── REGISTER ───────────────────────────────────────────────── */
+      #register {
+        padding: 7rem 0;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin-top: 3rem;
+        align-items: start;
+      }
+      .form-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.5);
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .form-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--red), var(--red-dark));
+      }
+      .form-card-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+      }
+      .form-card-sub {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+      }
+
+      .field {
+        margin-bottom: 1.25rem;
+      }
+      .field label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.45rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        background: rgba(255, 245, 238, 0.04);
+        border: 1.5px solid var(--card-border);
+        color: var(--cream);
+        padding: 0.72rem 1rem;
+        border-radius: var(--r);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px var(--red-glow);
+      }
+      .field input::placeholder,
+      .field textarea::placeholder {
+        color: rgba(255, 245, 238, 0.25);
+      }
+      .field select option {
+        background: #1a0e10;
+      }
+      .field textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .blood-selector {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.6rem;
+      }
+      .blood-btn {
+        background: rgba(255, 245, 238, 0.04);
+        border: 1.5px solid var(--card-border);
+        color: var(--cream);
+        padding: 0.55rem;
+        border-radius: var(--r);
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: none;
+        transition: all 0.2s;
+        text-align: center;
+      }
+      .blood-btn:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      .blood-btn.selected {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 0 15px var(--red-glow);
+      }
+
+      .form-submit {
+        width: 100%;
+        margin-top: 1.5rem;
+        background: var(--red);
+        color: #fff;
+        border: none;
+        padding: 0.85rem;
+        border-radius: 50px;
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: none;
+        transition: all 0.25s;
+        box-shadow: 0 0 20px var(--red-glow);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .form-submit:hover {
+        background: var(--red-dark);
+        transform: translateY(-2px);
+      }
+      .form-submit:active {
+        transform: translateY(0);
+      }
+
+      /* Progress Steps */
+      .step-indicator {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+      }
+      .step {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--card-border);
+        transition: 0.3s;
+      }
+      .step.active {
+        background: var(--red);
+        width: 24px;
+        border-radius: 4px;
+      }
+
+      /* ─── SEARCH & DONORS ────────────────────────────────────────── */
+      #donors {
+        padding: 7rem 0;
+      }
+      .search-bar-wrap {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.5);
+        padding: 1.5rem;
+        margin-top: 2.5rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+      .search-field {
+        flex: 1;
+        min-width: 160px;
+      }
+      .search-field label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .search-field input,
+      .search-field select {
+        width: 100%;
+        background: rgba(255, 245, 238, 0.05);
+        border: 1.5px solid var(--card-border);
+        color: var(--cream);
+        padding: 0.65rem 1rem;
+        border-radius: var(--r);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+        appearance: none;
+      }
+      .search-field input:focus,
+      .search-field select:focus {
+        border-color: var(--red);
+      }
+      .search-field select option {
+        background: #1a0e10;
+      }
+      .search-btn {
+        background: var(--red);
+        color: #fff;
+        border: none;
+        padding: 0.65rem 1.6rem;
+        border-radius: var(--r);
+        font-family: "DM Sans", sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: none;
+        transition: all 0.2s;
+        white-space: nowrap;
+        box-shadow: 0 0 20px var(--red-glow);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .search-btn:hover {
+        background: var(--red-dark);
+      }
+
+      /* Filter Chips */
+      .filter-chips {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+      }
+      .chip {
+        background: rgba(255, 245, 238, 0.05);
+        border: 1px solid var(--card-border);
+        color: var(--muted);
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        cursor: none;
+        transition: all 0.2s;
+      }
+      .chip:hover,
+      .chip.active {
+        background: rgba(232, 25, 44, 0.15);
+        border-color: var(--red);
+        color: var(--red);
+      }
+
+      /* Donors Grid */
+      .donors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+      }
+
+      .donor-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.2);
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+        cursor: none;
+      }
+      .donor-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(232, 25, 44, 0.07),
+          transparent
+        );
+        opacity: 0;
+        transition: 0.3s;
+      }
+      .donor-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(232, 25, 44, 0.4);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+      .donor-card:hover::before {
+        opacity: 1;
+      }
+      .donor-card.unavailable {
+        opacity: 0.55;
+      }
+
+      .donor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+      }
+      .donor-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Syne", sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(135deg, var(--red), var(--red-dark));
+        box-shadow: 0 4px 15px var(--red-glow);
+        flex-shrink: 0;
+      }
+      .donor-blood-badge {
+        font-family: "Syne", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--red);
+        background: rgba(232, 25, 44, 0.1);
+        border: 1.5px solid rgba(232, 25, 44, 0.25);
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .donor-toggle {
+        position: relative;
+      }
+      .toggle-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: none;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .toggle-track {
+        width: 36px;
+        height: 20px;
+        background: var(--card-border);
+        border-radius: 50px;
+        position: relative;
+        transition: 0.3s;
+      }
+      .toggle-track::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+      .toggle-input:checked + .toggle-label .toggle-track {
+        background: var(--success);
+      }
+      .toggle-input:checked + .toggle-label .toggle-track::after {
+        transform: translateX(16px);
+      }
+      .toggle-input:checked + .toggle-label {
+        color: var(--success);
+      }
+
+      .donor-name {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin-bottom: 0.25rem;
+      }
+      .donor-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .meta-tag {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 50px;
+        background: rgba(255, 245, 238, 0.06);
+        color: var(--muted);
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .meta-tag.location {
+        border-color: rgba(232, 25, 44, 0.2);
+        color: rgba(255, 245, 238, 0.7);
+      }
+      .donor-contact {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--card-border);
+        display: flex;
+        gap: 0.6rem;
+      }
+      .contact-btn {
+        flex: 1;
+        padding: 0.5rem;
+        border-radius: var(--r);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: none;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        border: 1.5px solid var(--card-border);
+        background: transparent;
+        color: var(--muted);
+      }
+      .contact-btn:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      .contact-btn.primary-contact {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 0 12px var(--red-glow);
+      }
+      .contact-btn.primary-contact:hover {
+        background: var(--red-dark);
+      }
+
+      .no-donors {
+        grid-column: 1/-1;
+        text-align: center;
+        padding: 4rem 1rem;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+      .no-donors-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      /* ─── EMERGENCY ───────────────────────────────────────────────── */
+      #emergency {
+        padding: 7rem 0;
+      }
+      .emergency-wrap {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 3rem;
+        align-items: start;
+        margin-top: 3rem;
+      }
+      .emergency-info {
+      }
+      .urgency-meter {
+        margin-top: 2rem;
+      }
+      .urgency-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .urgency-bar-wrap {
+        background: rgba(255, 245, 238, 0.06);
+        border-radius: 50px;
+        height: 8px;
+        overflow: hidden;
+      }
+      .urgency-bar {
+        height: 100%;
+        border-radius: 50px;
+        animation: fillBar 2s ease-out;
+      }
+      .urgency-bar.critical {
+        background: linear-gradient(90deg, var(--red), #ff0022);
+        width: 92%;
+      }
+      .urgency-bar.high {
+        background: linear-gradient(90deg, var(--warn), #ffb700);
+        width: 65%;
+      }
+      .urgency-bar.medium {
+        background: linear-gradient(90deg, #3fc1c9, #36d1dc);
+        width: 40%;
+      }
+      @keyframes fillBar {
+        from {
+          width: 0;
+        }
+      }
+
+      .live-requests {
+        margin-top: 2.5rem;
+      }
+      .live-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .live-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--red);
+        border-radius: 50%;
+        animation: pulse 1.2s infinite;
+      }
+      .request-item {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: 0.2s;
+        cursor: none;
+      }
+      .request-item:hover {
+        border-color: rgba(232, 25, 44, 0.3);
+      }
+      .req-blood {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.3rem;
+        color: var(--red);
+        min-width: 48px;
+      }
+      .req-info {
+        flex: 1;
+        margin: 0 1rem;
+      }
+      .req-hospital {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .req-location {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .req-urgency {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.25rem 0.65rem;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .urgent {
+        background: rgba(232, 25, 44, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(232, 25, 44, 0.3);
+      }
+      .moderate {
+        background: rgba(255, 159, 67, 0.15);
+        color: var(--warn);
+        border: 1px solid rgba(255, 159, 67, 0.3);
+      }
+
+      .emergency-form {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.5);
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .emergency-form::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--red), var(--warn), var(--red));
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      .error-msg {
+        color: #ff6b6b;
+        font-size: 0.78rem;
+        margin-top: 0.35rem;
+        display: none;
+      }
+      .field.has-error input,
+      .field.has-error select,
+      .field.has-error textarea {
+        border-color: #ff6b6b;
+      }
+      .field.has-error .error-msg {
+        display: block;
+      }
+      .field.success input,
+      .field.success select {
+        border-color: var(--success);
+      }
+
+      /* ─── HOW IT WORKS ───────────────────────────────────────────── */
+      #how {
+        padding: 7rem 0;
+      }
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 3rem;
+      }
+      .step-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.2);
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+        transition: 0.3s;
+      }
+      .step-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(232, 25, 44, 0.3);
+      }
+      .step-num {
+        font-family: "Syne", sans-serif;
+        font-size: 4rem;
+        font-weight: 800;
+        color: rgba(232, 25, 44, 0.12);
+        position: absolute;
+        top: 0.5rem;
+        right: 1.25rem;
+        line-height: 1;
+      }
+      .step-icon {
+        font-size: 2rem;
+        margin-bottom: 1.25rem;
+      }
+      .step-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+      .step-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+
+      /* ─── BLOOD MAP (visual) ─────────────────────────────────────── */
+      #map-section {
+        padding: 7rem 0;
+      }
+      .map-canvas-wrap {
+        margin-top: 2.5rem;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.5);
+        overflow: hidden;
+        position: relative;
+        height: 400px;
+      }
+      #donorMap {
+        width: 100%;
+        height: 100%;
+      }
+      .map-legend {
+        position: absolute;
+        bottom: 1.5rem;
+        left: 1.5rem;
+        background: rgba(10, 6, 8, 0.85);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        padding: 0.75rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      /* ─── TOAST ──────────────────────────────────────────────────── */
+      #toast-container {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .toast {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--r);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 280px;
+        max-width: 360px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      .toast.removing {
+        animation: slideOut 0.3s ease both;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(120%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      @keyframes slideOut {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(120%);
+          opacity: 0;
+        }
+      }
+      .toast-icon {
+        font-size: 1.3rem;
+      }
+      .toast-text {
+        flex: 1;
+      }
+      .toast-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .toast-sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+      }
+      .toast-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 2.5px;
+        background: var(--red);
+        border-radius: 0 0 var(--r) var(--r);
+        animation: toastProgress 4s linear both;
+      }
+      @keyframes toastProgress {
+        from {
+          width: 100%;
+        }
+        to {
+          width: 0;
+        }
+      }
+
+      /* ─── MODAL ──────────────────────────────────────────────────── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.3s;
+      }
+      .modal-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: calc(var(--r) * 1.5);
+        padding: 2.5rem;
+        max-width: 500px;
+        width: 100%;
+        transform: scale(0.92) translateY(20px);
+        transition: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+      }
+      .modal-overlay.open .modal {
+        transform: scale(1) translateY(0);
+      }
+      .modal-close {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 1.3rem;
+        cursor: none;
+        transition: 0.2s;
+        padding: 0.3rem;
+      }
+      .modal-close:hover {
+        color: var(--cream);
+      }
+      .modal-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        margin-bottom: 0.4rem;
+      }
+      .modal-sub {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.75rem;
+      }
+
+      /* ─── FOOTER ─────────────────────────────────────────────────── */
+      footer {
+        background: var(--card-bg);
+        border-top: 1px solid var(--card-border);
+        padding: 4rem 0 2rem;
+        position: relative;
+        z-index: 1;
+      }
+      .footer-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2.5rem;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 3rem;
+      }
+      .footer-brand .logo {
+        margin-bottom: 1rem;
+        display: inline-flex;
+      }
+      .footer-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        max-width: 260px;
+      }
+      .footer-col h4 {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+      .footer-col ul {
+        list-style: none;
+      }
+      .footer-col li {
+        margin-bottom: 0.6rem;
+      }
+      .footer-col a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: 0.2s;
+      }
+      .footer-col a:hover {
+        color: var(--cream);
+      }
+      .footer-bottom {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--card-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .footer-bottom p {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .heart-footer {
+        color: var(--red);
+        animation: pulse 1.5s infinite;
+        display: inline-block;
+      }
+
+      /* ─── ANIMATIONS ─────────────────────────────────────────────── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.6s,
+          transform 0.6s;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+      @media (max-width: 1024px) {
+        .hero-inner {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+        .hero-visual {
+          display: none;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .emergency-wrap {
+          grid-template-columns: 1fr;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 768px) {
+        nav {
+          padding: 0.9rem 1.25rem;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hamburger {
+          display: flex;
+        }
+        .nav-links.open {
+          display: flex;
+          flex-direction: column;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          background: rgba(10, 6, 8, 0.98);
+          padding: 1.5rem;
+          border-bottom: 1px solid var(--card-border);
+          gap: 1.25rem;
+        }
+        #hero {
+          padding: 7rem 1.25rem 3rem;
+        }
+        .section-inner {
+          padding: 0 1.25rem;
+        }
+        .steps-grid {
+          grid-template-columns: 1fr;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+        .search-bar-wrap {
+          flex-direction: column;
+        }
+        .blood-selector {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .field-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 480px) {
+        .hero-stats {
+          flex-wrap: wrap;
+          gap: 1.25rem;
+        }
+        .blood-selector {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .donors-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero-actions {
+          flex-direction: column;
+        }
+        .btn-primary,
+        .btn-outline {
+          justify-content: center;
+        }
+      }
+
+      /* ─── PARTICLE CANVAS ────────────────────────────────────────── */
+      #particleCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.35;
+      }
+
+      /* ─── LOADING SCREEN ─────────────────────────────────────────── */
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 9997;
+        background: #0a0608;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.5s 0.2s;
+      }
+      #loading.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loading-drop {
+        font-size: 4rem;
+        animation: heartbeat 1s infinite;
+      }
+      .loading-bar-wrap {
+        width: 200px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin-top: 1.5rem;
+        overflow: hidden;
+      }
+      .loading-bar {
+        height: 100%;
+        background: var(--red);
+        border-radius: 2px;
+        animation: loadFill 1.8s ease-out forwards;
+      }
+      @keyframes loadFill {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+      .loading-text {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading">
+      <div class="loading-drop">🩸</div>
+      <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+      <p class="loading-text">Connecting lives…</p>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Background Effects -->
+    <div class="bg-noise"></div>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- MODAL for Donor Detail -->
+    <div class="modal-overlay" id="donorModal">
+      <div class="modal">
+        <button class="modal-close" id="modalClose">✕</button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <!-- ─── NAVBAR ─────────────────────────────────────────────────── -->
+    <nav id="mainNav">
+      <a href="#" class="logo"> <span class="logo-drop">🩸</span> BloodLink </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#register">Register</a></li>
+        <li><a href="#donors">Find Donors</a></li>
+        <li><a href="#emergency">Emergency</a></li>
+        <li><a href="#how">How It Works</a></li>
+      </ul>
+      <div style="display: flex; align-items: center; gap: 1rem">
+        <button class="nav-cta" onclick="scrollTo('#emergency')">
+          🆘 Emergency
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ─── HERO ──────────────────────────────────────────────────── -->
+    <section id="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span> Live Donor Network Active
+          </div>
+          <h1 class="hero-title">One Drop Can<br />Save <em>A Life</em></h1>
+          <p class="hero-sub">
+            BloodLink connects blood donors with people in critical need —
+            instantly, reliably, and with compassion at the core.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="scrollTo('#register')">
+              💉 Become a Donor
+            </button>
+            <button class="btn-outline" onclick="scrollTo('#donors')">
+              🔍 Find Blood
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="stat-num" id="counterDonors">0</span>
+              <span class="stat-label">Donors Registered</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="counterLives">0</span>
+              <span class="stat-label">Lives Saved</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="counterCities">0</span>
+              <span class="stat-label">Cities Covered</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-ring">
+            <div class="hero-ring-dot"></div>
+          </div>
+          <div class="heart-center">🩸</div>
+          <div class="hero-card-float c1">
+            <div class="float-blood">Blood Type</div>
+            <div class="float-type">O+</div>
+            <div class="float-name">Ananya Sharma</div>
+            <div class="float-avail">
+              <span class="dot-green"></span> Available Now
+            </div>
+          </div>
+          <div class="hero-card-float c2">
+            <div class="float-blood">Urgent Request</div>
+            <div class="float-type">AB−</div>
+            <div class="float-name">City Hospital, Mumbai</div>
+            <div class="float-avail" style="color: var(--red)">
+              ⚡ Critical Need
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TICKER ─────────────────────────────────────────────────── -->
+    <div class="ticker-wrap">
+      <div class="ticker-inner" id="ticker"></div>
+    </div>
+
+    <!-- ─── REGISTER ──────────────────────────────────────────────── -->
+    <section id="register">
+      <div class="section-inner">
+        <div class="reveal">
+          <div class="section-label">Become a Hero</div>
+          <h2 class="section-title">Register as a Donor</h2>
+          <p class="section-sub">
+            Join our network and be ready when someone needs you most.
+          </p>
+        </div>
+        <div class="form-grid reveal">
+          <div class="form-card">
+            <div class="step-indicator">
+              <div class="step active" id="s1"></div>
+              <div class="step" id="s2"></div>
+              <div class="step" id="s3"></div>
+            </div>
+            <div class="form-card-title">Donor Registration</div>
+            <div class="form-card-sub">
+              Fill in your details to join the BloodLink network.
+            </div>
+
+            <div class="field" id="f-name">
+              <label>Full Name</label>
+              <input
+                type="text"
+                id="donorName"
+                placeholder="e.g. Arjun Mehta"
+                autocomplete="off"
+              />
+              <div class="error-msg">Please enter your full name.</div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="f-age">
+                <label>Age</label>
+                <input
+                  type="number"
+                  id="donorAge"
+                  placeholder="18–65"
+                  min="18"
+                  max="65"
+                />
+                <div class="error-msg">Must be 18–65.</div>
+              </div>
+              <div class="field" id="f-gender">
+                <label>Gender</label>
+                <select id="donorGender">
+                  <option value="">Select</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Other</option>
+                </select>
+                <div class="error-msg">Please select.</div>
+              </div>
+            </div>
+            <div class="field" id="f-blood">
+              <label>Blood Group</label>
+              <div class="blood-selector" id="bloodSelector">
+                <button class="blood-btn" data-blood="A+">A+</button>
+                <button class="blood-btn" data-blood="A−">A−</button>
+                <button class="blood-btn" data-blood="B+">B+</button>
+                <button class="blood-btn" data-blood="B−">B−</button>
+                <button class="blood-btn" data-blood="AB+">AB+</button>
+                <button class="blood-btn" data-blood="AB−">AB−</button>
+                <button class="blood-btn" data-blood="O+">O+</button>
+                <button class="blood-btn" data-blood="O−">O−</button>
+              </div>
+              <input type="hidden" id="donorBlood" />
+              <div class="error-msg" id="bloodError">
+                Please select a blood group.
+              </div>
+            </div>
+            <div class="field" id="f-city">
+              <label>City</label>
+              <input type="text" id="donorCity" placeholder="e.g. Mumbai" />
+              <div class="error-msg">Please enter your city.</div>
+            </div>
+            <div class="field" id="f-phone">
+              <label>Phone Number</label>
+              <input type="tel" id="donorPhone" placeholder="+91 9876543210" />
+              <div class="error-msg">Enter a valid phone number.</div>
+            </div>
+            <button class="form-submit" id="registerBtn">
+              <span>Register as Donor</span> <span>💉</span>
+            </button>
+          </div>
+
+          <!-- Preview Panel -->
+          <div>
+            <div class="form-card" style="margin-bottom: 1.5rem">
+              <div class="form-card-title">Why Donate?</div>
+              <div class="form-card-sub">Every donation is a gift of life.</div>
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 1rem;
+                  margin-top: 1rem;
+                "
+              >
+                <div style="display: flex; gap: 1rem; align-items: flex-start">
+                  <span style="font-size: 1.5rem; flex-shrink: 0">🫀</span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.9rem">
+                      1 Donation = 3 Lives
+                    </div>
+                    <div style="color: var(--muted); font-size: 0.82rem">
+                      Blood components help multiple patients simultaneously.
+                    </div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: flex-start">
+                  <span style="font-size: 1.5rem; flex-shrink: 0">⏱️</span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.9rem">
+                      Donate every 56 days
+                    </div>
+                    <div style="color: var(--muted); font-size: 0.82rem">
+                      Your body replenishes blood quickly. It's safe and fast.
+                    </div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: flex-start">
+                  <span style="font-size: 1.5rem; flex-shrink: 0">🌍</span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.9rem">
+                      4.5 million need annually
+                    </div>
+                    <div style="color: var(--muted); font-size: 0.82rem">
+                      In India alone, demand far outstrips supply.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="form-card"
+              id="livePreviewCard"
+              style="border-color: rgba(232, 25, 44, 0.2)"
+            >
+              <div class="form-card-sub" style="margin-bottom: 1rem">
+                Live Preview
+              </div>
+              <div
+                style="
+                  display: flex;
+                  gap: 1rem;
+                  align-items: center;
+                  margin-bottom: 1rem;
+                "
+              >
+                <div class="donor-avatar" id="previewAvatar">?</div>
+                <div>
+                  <div class="donor-name" id="previewName">Your Name</div>
+                  <div
+                    style="color: var(--muted); font-size: 0.82rem"
+                    id="previewCity"
+                  >
+                    City
+                  </div>
+                </div>
+                <div class="donor-blood-badge" id="previewBlood">?</div>
+              </div>
+              <div class="donor-meta">
+                <div class="meta-tag" id="previewAge">Age: –</div>
+                <div class="meta-tag" id="previewGender">–</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FIND DONORS ────────────────────────────────────────────── -->
+    <section id="donors">
+      <div class="section-inner">
+        <div class="reveal">
+          <div class="section-label">Search & Connect</div>
+          <h2 class="section-title">Find Blood Donors</h2>
+          <p class="section-sub">
+            Search our real-time database of verified donors near you.
+          </p>
+        </div>
+        <div class="search-bar-wrap reveal">
+          <div class="search-field">
+            <label>Blood Group</label>
+            <select id="filterBlood">
+              <option value="">All Groups</option>
+              <option>A+</option>
+              <option>A−</option>
+              <option>B+</option>
+              <option>B−</option>
+              <option>AB+</option>
+              <option>AB−</option>
+              <option>O+</option>
+              <option>O−</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label>City</label>
+            <input type="text" id="filterCity" placeholder="e.g. Mumbai" />
+          </div>
+          <div class="search-field">
+            <label>Availability</label>
+            <select id="filterAvail">
+              <option value="">All</option>
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+          </div>
+          <button class="search-btn" id="searchBtn">
+            <span>🔍</span> Search
+          </button>
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <div class="chip active" data-blood="">All</div>
+          <div class="chip" data-blood="O+">O+</div>
+          <div class="chip" data-blood="O−">O−</div>
+          <div class="chip" data-blood="A+">A+</div>
+          <div class="chip" data-blood="B+">B+</div>
+          <div class="chip" data-blood="AB+">AB+</div>
+          <div class="chip" data-blood="AB−">AB−</div>
+        </div>
+        <div class="donors-grid" id="donorsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ─── EMERGENCY ──────────────────────────────────────────────── -->
+    <section id="emergency">
+      <div class="section-inner">
+        <div class="reveal">
+          <div class="section-label">🆘 Critical Need</div>
+          <h2 class="section-title">Emergency Blood Request</h2>
+          <p class="section-sub">
+            Submit a request and we'll instantly alert all compatible donors in
+            your area.
+          </p>
+        </div>
+        <div class="emergency-wrap reveal">
+          <div class="emergency-info">
+            <div class="urgency-meter">
+              <div class="urgency-label">Live Network Load</div>
+              <div style="margin-bottom: 0.75rem">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 0.4rem;
+                  "
+                >
+                  <span style="font-size: 0.82rem; color: var(--muted)"
+                    >Critical Requests</span
+                  >
+                  <span
+                    style="
+                      font-size: 0.82rem;
+                      color: var(--red);
+                      font-weight: 700;
+                    "
+                    >High</span
+                  >
+                </div>
+                <div class="urgency-bar-wrap">
+                  <div class="urgency-bar critical"></div>
+                </div>
+              </div>
+              <div style="margin-bottom: 0.75rem">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 0.4rem;
+                  "
+                >
+                  <span style="font-size: 0.82rem; color: var(--muted)"
+                    >Donor Response Rate</span
+                  >
+                  <span
+                    style="
+                      font-size: 0.82rem;
+                      color: var(--warn);
+                      font-weight: 700;
+                    "
+                    >65%</span
+                  >
+                </div>
+                <div class="urgency-bar-wrap">
+                  <div class="urgency-bar high"></div>
+                </div>
+              </div>
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 0.4rem;
+                  "
+                >
+                  <span style="font-size: 0.82rem; color: var(--muted)"
+                    >Network Coverage</span
+                  >
+                  <span
+                    style="font-size: 0.82rem; color: #3fc1c9; font-weight: 700"
+                    >40 Cities</span
+                  >
+                </div>
+                <div class="urgency-bar-wrap">
+                  <div class="urgency-bar medium"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="live-requests">
+              <div class="live-label">
+                <span class="live-dot"></span> Live Requests
+              </div>
+              <div id="liveRequestList"></div>
+            </div>
+          </div>
+
+          <div class="emergency-form">
+            <div class="form-card-title">Submit Emergency Request</div>
+            <div class="form-card-sub" style="margin-bottom: 1.75rem">
+              We alert matching donors immediately.
+            </div>
+
+            <div class="field" id="ef-patient">
+              <label>Patient Name</label>
+              <input
+                type="text"
+                id="ePatient"
+                placeholder="Full name of patient"
+              />
+              <div class="error-msg">Patient name is required.</div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="ef-blood">
+                <label>Blood Group Needed</label>
+                <select id="eBlood">
+                  <option value="">Select Group</option>
+                  <option>A+</option>
+                  <option>A−</option>
+                  <option>B+</option>
+                  <option>B−</option>
+                  <option>AB+</option>
+                  <option>AB−</option>
+                  <option>O+</option>
+                  <option>O−</option>
+                </select>
+                <div class="error-msg">Select a blood group.</div>
+              </div>
+              <div class="field" id="ef-units">
+                <label>Units Needed</label>
+                <input
+                  type="number"
+                  id="eUnits"
+                  placeholder="e.g. 2"
+                  min="1"
+                  max="20"
+                />
+                <div class="error-msg">Enter 1–20 units.</div>
+              </div>
+            </div>
+            <div class="field" id="ef-hospital">
+              <label>Hospital / Location</label>
+              <input
+                type="text"
+                id="eHospital"
+                placeholder="Hospital name and address"
+              />
+              <div class="error-msg">Hospital name is required.</div>
+            </div>
+            <div class="field-row">
+              <div class="field" id="ef-city">
+                <label>City</label>
+                <input type="text" id="eCity" placeholder="City" />
+                <div class="error-msg">City is required.</div>
+              </div>
+              <div class="field" id="ef-urgency">
+                <label>Urgency</label>
+                <select id="eUrgency">
+                  <option value="">Select</option>
+                  <option value="critical">🔴 Critical (< 2 hrs)</option>
+                  <option value="urgent">🟠 Urgent (Today)</option>
+                  <option value="moderate">🟡 Moderate (2–3 days)</option>
+                </select>
+                <div class="error-msg">Select urgency level.</div>
+              </div>
+            </div>
+            <div class="field" id="ef-contact">
+              <label>Contact Number</label>
+              <input type="tel" id="eContact" placeholder="+91 9876543210" />
+              <div class="error-msg">Valid contact number required.</div>
+            </div>
+            <div class="field">
+              <label>Additional Notes</label>
+              <textarea
+                id="eNotes"
+                placeholder="Any special requirements, patient condition, etc."
+              ></textarea>
+            </div>
+            <button
+              class="form-submit"
+              id="emergencyBtn"
+              style="background: linear-gradient(135deg, var(--red), #c0001a)"
+            >
+              <span>🆘 Send Emergency Alert</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── HOW IT WORKS ───────────────────────────────────────────── -->
+    <section id="how">
+      <div class="section-inner">
+        <div
+          class="reveal text-center"
+          style="max-width: 600px; margin: 0 auto"
+        >
+          <div class="section-label" style="justify-content: center">
+            Simple Process
+          </div>
+          <h2 class="section-title">How BloodLink Works</h2>
+          <p class="section-sub">
+            Three steps between a critical need and a life saved.
+          </p>
+        </div>
+        <div class="steps-grid reveal">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-icon">📋</div>
+            <div class="step-title">Register & Profile</div>
+            <div class="step-desc">
+              Donors sign up with blood group, city, and availability. Verified
+              and live on the network in seconds.
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-icon">🔔</div>
+            <div class="step-title">Instant Alert</div>
+            <div class="step-desc">
+              When a request matches, compatible donors in the area are alerted
+              immediately via our live network.
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-icon">🤝</div>
+            <div class="step-title">Connect & Save</div>
+            <div class="step-desc">
+              Donor contacts the hospital directly. BloodLink bridges the gap in
+              the most critical moments.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── MAP ────────────────────────────────────────────────────── -->
+    <section id="map-section">
+      <div class="section-inner">
+        <div class="reveal">
+          <div class="section-label">Live Coverage</div>
+          <h2 class="section-title">Donor Map</h2>
+          <p class="section-sub">
+            Real-time visualization of active donors across cities.
+          </p>
+        </div>
+        <div class="map-canvas-wrap reveal">
+          <canvas id="donorMap"></canvas>
+          <div class="map-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--red)"></div>
+              Available Donor
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--warn)"></div>
+              Emergency Request
+            </div>
+            <div class="legend-item">
+              <div
+                class="legend-dot"
+                style="background: var(--muted); opacity: 0.5"
+              ></div>
+              Unavailable
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FOOTER ─────────────────────────────────────────────────── -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#" class="logo"
+              ><span class="logo-drop">🩸</span> BloodLink</a
+            >
+            <p class="footer-desc">
+              Connecting blood donors with those in critical need — because
+              every second counts.
+            </p>
+          </div>
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <ul>
+              <li><a href="#register">Register as Donor</a></li>
+              <li><a href="#donors">Find Donors</a></li>
+              <li><a href="#emergency">Emergency</a></li>
+              <li><a href="#how">How It Works</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Blood Info</h4>
+            <ul>
+              <li><a href="#">Blood Types</a></li>
+              <li><a href="#">Compatibility</a></li>
+              <li><a href="#">Donation Facts</a></li>
+              <li><a href="#">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Support</h4>
+            <ul>
+              <li><a href="#">Contact Us</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms</a></li>
+              <li><a href="#">Volunteer</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            © 2025 BloodLink. Made with <span class="heart-footer">❤️</span> to
+            save lives.
+          </p>
+          <p>Every 2 seconds, someone in India needs blood.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ─── JAVASCRIPT ─────────────────────────────────────────────── -->
+    <script>
+      /* ══════════════════════════════════════════════════════════════
+   BLOODLINK — Full Interactive JavaScript
+══════════════════════════════════════════════════════════════ */
+
+      // ── LOADING ────────────────────────────────────────────────────
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          document.getElementById("loading").classList.add("gone");
+          setTimeout(() => document.getElementById("loading").remove(), 600);
+        }, 1900);
+      });
+
+      // ── CURSOR ─────────────────────────────────────────────────────
+      const cursor = document.getElementById("cursor");
+      const cursorRing = document.getElementById("cursor-ring");
+      let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+      const animCursor = () => {
+        cursor.style.left = mx + "px";
+        cursor.style.top = my + "px";
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        cursorRing.style.left = rx + "px";
+        cursorRing.style.top = ry + "px";
+        requestAnimationFrame(animCursor);
+      };
+      animCursor();
+      document
+        .querySelectorAll("a,button,.donor-card,.chip,.blood-btn,.request-item")
+        .forEach((el) => {
+          el.addEventListener("mouseenter", () => {
+            cursor.style.transform = "translate(-50%,-50%) scale(1.8)";
+            cursorRing.style.transform = "translate(-50%,-50%) scale(1.3)";
+          });
+          el.addEventListener("mouseleave", () => {
+            cursor.style.transform = "translate(-50%,-50%) scale(1)";
+            cursorRing.style.transform = "translate(-50%,-50%) scale(1)";
+          });
+        });
+
+      // ── PARTICLE CANVAS ────────────────────────────────────────────
+      const pCanvas = document.getElementById("particleCanvas");
+      const pCtx = pCanvas.getContext("2d");
+      let particles = [];
+      const resize = () => {
+        pCanvas.width = innerWidth;
+        pCanvas.height = innerHeight;
+      };
+      resize();
+      window.addEventListener("resize", resize);
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * innerWidth;
+          this.y = Math.random() * innerHeight;
+          this.r = Math.random() * 2 + 0.5;
+          this.vx = (Math.random() - 0.5) * 0.4;
+          this.vy = (Math.random() - 0.5) * 0.4;
+          this.alpha = Math.random() * 0.5 + 0.1;
+          this.color = Math.random() > 0.7 ? "#E8192C" : "#8C7375";
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          if (
+            this.x < 0 ||
+            this.x > innerWidth ||
+            this.y < 0 ||
+            this.y > innerHeight
+          )
+            this.reset();
+        }
+        draw() {
+          pCtx.save();
+          pCtx.globalAlpha = this.alpha;
+          pCtx.fillStyle = this.color;
+          pCtx.beginPath();
+          pCtx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
+        }
+      }
+      for (let i = 0; i < 80; i++) particles.push(new Particle());
+      const animParticles = () => {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        particles.forEach((p) => {
+          p.update();
+          p.draw();
+        });
+        // draw connections
+        pCtx.strokeStyle = "rgba(232,25,44,0.04)";
+        pCtx.lineWidth = 1;
+        for (let i = 0; i < particles.length; i++)
+          for (let j = i + 1; j < particles.length; j++) {
+            const d = Math.hypot(
+              particles[i].x - particles[j].x,
+              particles[i].y - particles[j].y,
+            );
+            if (d < 120) {
+              pCtx.globalAlpha = (1 - d / 120) * 0.3;
+              pCtx.beginPath();
+              pCtx.moveTo(particles[i].x, particles[i].y);
+              pCtx.lineTo(particles[j].x, particles[j].y);
+              pCtx.stroke();
+            }
+          }
+        pCtx.globalAlpha = 1;
+        requestAnimationFrame(animParticles);
+      };
+      animParticles();
+
+      // ── NAVBAR SCROLL ──────────────────────────────────────────────
+      window.addEventListener("scroll", () => {
+        document
+          .getElementById("mainNav")
+          .classList.toggle("scrolled", scrollY > 50);
+      });
+
+      // ── HAMBURGER ─────────────────────────────────────────────────
+      document.getElementById("hamburger").addEventListener("click", () => {
+        document.getElementById("navLinks").classList.toggle("open");
+      });
+
+      // ── SMOOTH SCROLL ─────────────────────────────────────────────
+      function scrollTo(id) {
+        document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
+      }
+
+      // ── COUNTER ANIMATION ─────────────────────────────────────────
+      function animCounter(el, target, suffix = "") {
+        let start = 0,
+          duration = 2000,
+          step = target / (duration / 16);
+        const t = setInterval(() => {
+          start = Math.min(start + step, target);
+          el.textContent = Math.floor(start).toLocaleString() + suffix;
+          if (start >= target) clearInterval(t);
+        }, 16);
+      }
+      const heroObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              animCounter(document.getElementById("counterDonors"), 12473, "+");
+              animCounter(document.getElementById("counterLives"), 38200, "+");
+              animCounter(document.getElementById("counterCities"), 47, "");
+              heroObs.disconnect();
+            }
+          });
+        },
+        { threshold: 0.3 },
+      );
+      heroObs.observe(document.querySelector("#hero"));
+
+      // ── REVEAL ON SCROLL ───────────────────────────────────────────
+      const revealObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e, i) => {
+            if (e.isIntersecting) {
+              setTimeout(() => e.target.classList.add("visible"), i * 80);
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => revealObs.observe(el));
+
+      // ── TICKER ────────────────────────────────────────────────────
+      const tickerData = [
+        { blood: "O+", city: "Mumbai", type: "Donor" },
+        { blood: "AB−", city: "Delhi", type: "Urgent Need" },
+        { blood: "B+", city: "Bengaluru", type: "Donor" },
+        { blood: "A+", city: "Hyderabad", type: "Donor" },
+        { blood: "O−", city: "Chennai", type: "Critical" },
+        { blood: "B−", city: "Pune", type: "Donor" },
+        { blood: "AB+", city: "Kolkata", type: "Donor" },
+        { blood: "A−", city: "Jaipur", type: "Urgent" },
+      ];
+      const tickerEl = document.getElementById("ticker");
+      const buildTicker = () => {
+        let html = "";
+        for (let i = 0; i < 4; i++)
+          tickerData.forEach((d) => {
+            html += `<div class="ticker-item">🩸 <strong>${d.blood}</strong> — ${d.type} in ${d.city}</div>`;
+          });
+        tickerEl.innerHTML = html;
+      };
+      buildTicker();
+
+      // ── DONOR DATA ────────────────────────────────────────────────
+      const cities = [
+        "Mumbai",
+        "Delhi",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Pune",
+        "Kolkata",
+        "Jaipur",
+        "Ahmedabad",
+        "Surat",
+      ];
+      const bloodGroups = ["A+", "A−", "B+", "B−", "AB+", "AB−", "O+", "O−"];
+      const names = [
+        "Arjun Mehta",
+        "Priya Sharma",
+        "Rahul Verma",
+        "Ananya Singh",
+        "Vikram Nair",
+        "Deepa Iyer",
+        "Sanjay Gupta",
+        "Meera Pillai",
+        "Aditya Rao",
+        "Kavya Reddy",
+        "Nikhil Joshi",
+        "Pooja Thakur",
+        "Rohan Das",
+        "Sneha Menon",
+        "Karan Malhotra",
+        "Divya Krishnan",
+        "Amit Patel",
+        "Nisha Bose",
+        "Suresh Kumar",
+        "Lakshmi Naidu",
+      ];
+      let donorDB = [];
+      const randEl = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      // Initialize with sample donors
+      for (let i = 0; i < 24; i++) {
+        donorDB.push({
+          id: Date.now() + i,
+          name: names[i % names.length],
+          blood: bloodGroups[i % bloodGroups.length],
+          city: randEl(cities),
+          age: 20 + Math.floor(Math.random() * 35),
+          gender: ["Male", "Female", "Other"][i % 3],
+          phone: "+91 " + (9000000000 + Math.floor(Math.random() * 999999999)),
+          available: Math.random() > 0.3,
+          donations: Math.floor(Math.random() * 12),
+          lastDonated:
+            Math.random() > 0.5
+              ? `${Math.ceil(Math.random() * 11)} months ago`
+              : "First time",
+        });
+      }
+
+      // ── RENDER DONORS ─────────────────────────────────────────────
+      function getInitials(name) {
+        return name
+          .split(" ")
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+      }
+      function renderDonors(list) {
+        const grid = document.getElementById("donorsGrid");
+        if (!list.length) {
+          grid.innerHTML = `<div class="no-donors"><div class="no-donors-icon">🔍</div><p>No donors found matching your criteria.</p><p style="font-size:.85rem;margin-top:.5rem;color:var(--muted);">Try adjusting your filters.</p></div>`;
+          return;
+        }
+        grid.innerHTML = list
+          .map(
+            (d) => `
+    <div class="donor-card ${d.available ? "" : "unavailable"}" data-id="${d.id}" onclick="openDonorModal(${d.id})">
+      <div class="donor-header">
+        <div class="donor-avatar">${getInitials(d.name)}</div>
+        <div class="donor-blood-badge">${d.blood}</div>
+        <div class="donor-toggle" onclick="event.stopPropagation()">
+          <input type="checkbox" class="toggle-input" id="tog-${d.id}" ${d.available ? "checked" : ""} onchange="toggleDonor(${d.id},this.checked)"/>
+          <label for="tog-${d.id}" class="toggle-label">
+            <div class="toggle-track"></div>
+            ${d.available ? "Available" : "Busy"}
+          </label>
+        </div>
+      </div>
+      <div class="donor-name">${d.name}</div>
+      <div class="donor-meta">
+        <div class="meta-tag location">📍 ${d.city}</div>
+        <div class="meta-tag">Age ${d.age}</div>
+        <div class="meta-tag">${d.gender}</div>
+        ${d.donations > 0 ? `<div class="meta-tag">💉 ${d.donations} donations</div>` : ""}
+      </div>
+      <div class="donor-contact">
+        <button class="contact-btn" onclick="event.stopPropagation();callDonor('${d.phone}')">📞 Call</button>
+        <button class="contact-btn primary-contact" onclick="event.stopPropagation();requestDonor(${d.id})">Request</button>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+      renderDonors(donorDB);
+
+      // ── DONOR MODAL ───────────────────────────────────────────────
+      function openDonorModal(id) {
+        const d = donorDB.find((x) => x.id === id);
+        if (!d) return;
+        document.getElementById("modalContent").innerHTML = `
+    <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem;">
+      <div class="donor-avatar" style="width:64px;height:64px;font-size:1.2rem;">${getInitials(d.name)}</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;">${d.name}</div>
+        <div style="color:var(--muted);font-size:.85rem;">${d.city} · ${d.gender} · Age ${d.age}</div>
+        <div style="display:inline-flex;align-items:center;gap:.4rem;margin-top:.4rem;font-size:.78rem;font-weight:600;${d.available ? "color:var(--success)" : "color:var(--muted)"};">
+          <div style="width:6px;height:6px;border-radius:50%;background:${d.available ? "var(--success)" : "var(--muted)"}"></div>
+          ${d.available ? "Available Now" : "Currently Unavailable"}
+        </div>
+      </div>
+      <div class="donor-blood-badge" style="margin-left:auto;">${d.blood}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+      <div style="background:rgba(255,245,238,.04);border:1px solid var(--card-border);border-radius:var(--r);padding:1rem;">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.3rem;">TOTAL DONATIONS</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--red);">${d.donations || 0}</div>
+      </div>
+      <div style="background:rgba(255,245,238,.04);border:1px solid var(--card-border);border-radius:var(--r);padding:1rem;">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.3rem;">LAST DONATED</div>
+        <div style="font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;">${d.lastDonated}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;">
+      <button class="form-submit" style="flex:1;margin-top:0;" onclick="callDonor('${d.phone}')">📞 Call ${d.phone}</button>
+      <button class="form-submit" style="flex:1;margin-top:0;background:transparent;border:1.5px solid var(--card-border);box-shadow:none;" onclick="requestDonor(${d.id})">📩 Send Request</button>
+    </div>
+  `;
+        document.getElementById("donorModal").classList.add("open");
+      }
+      document.getElementById("modalClose").onclick = () =>
+        document.getElementById("donorModal").classList.remove("open");
+      document.getElementById("donorModal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget)
+          e.currentTarget.classList.remove("open");
+      });
+
+      function callDonor(phone) {
+        showToast("📞", "Calling Donor", `Dialing ${phone}…`, "var(--success)");
+      }
+      function requestDonor(id) {
+        const d = donorDB.find((x) => x.id === id);
+        showToast(
+          "📨",
+          "Request Sent",
+          `${d.name} has been notified.`,
+          "var(--red)",
+        );
+        document.getElementById("donorModal").classList.remove("open");
+      }
+
+      // ── TOGGLE AVAILABILITY ───────────────────────────────────────
+      function toggleDonor(id, val) {
+        const d = donorDB.find((x) => x.id === id);
+        if (d) {
+          d.available = val;
+          showToast(
+            val ? "✅" : "⏸️",
+            "Status Updated",
+            `Marked as ${val ? "Available" : "Unavailable"}`,
+            val ? "var(--success)" : "var(--muted)",
+          );
+          // update label
+          const label = document.querySelector(`label[for="tog-${id}"]`);
+          if (label)
+            label.childNodes[label.childNodes.length - 1].textContent = val
+              ? " Available"
+              : " Busy";
+          const card = document.querySelector(`.donor-card[data-id="${id}"]`);
+          if (card) card.classList.toggle("unavailable", !val);
+        }
+      }
+
+      // ── SEARCH / FILTER ───────────────────────────────────────────
+      function filterDonors() {
+        const blood = document.getElementById("filterBlood").value;
+        const city = document
+          .getElementById("filterCity")
+          .value.trim()
+          .toLowerCase();
+        const avail = document.getElementById("filterAvail").value;
+        let list = donorDB.filter((d) => {
+          if (blood && d.blood !== blood) return false;
+          if (city && !d.city.toLowerCase().includes(city)) return false;
+          if (avail === "available" && !d.available) return false;
+          if (avail === "unavailable" && d.available) return false;
+          return true;
+        });
+        renderDonors(list);
+        showToast(
+          "🔍",
+          "Search Complete",
+          `Found ${list.length} donor${list.length !== 1 ? "s" : ""}`,
+          "var(--red)",
+        );
+      }
+      document.getElementById("searchBtn").onclick = filterDonors;
+
+      // Filter Chips
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document
+            .querySelectorAll(".chip")
+            .forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          const blood = chip.dataset.blood;
+          document.getElementById("filterBlood").value = blood;
+          filterDonors();
+        });
+      });
+
+      // ── BLOOD SELECTOR ─────────────────────────────────────────────
+      document.querySelectorAll(".blood-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".blood-btn")
+            .forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          document.getElementById("donorBlood").value = btn.dataset.blood;
+          document
+            .getElementById("bloodError")
+            .parentElement.classList.remove("has-error");
+          updatePreview();
+        });
+      });
+
+      // ── LIVE PREVIEW ──────────────────────────────────────────────
+      function updatePreview() {
+        const name = document.getElementById("donorName").value || "Your Name";
+        const blood = document.getElementById("donorBlood").value || "?";
+        const city = document.getElementById("donorCity").value || "City";
+        const age = document.getElementById("donorAge").value;
+        const gender = document.getElementById("donorGender").value;
+        document.getElementById("previewAvatar").textContent =
+          getInitials(name) || "?";
+        document.getElementById("previewName").textContent = name;
+        document.getElementById("previewBlood").textContent = blood;
+        document.getElementById("previewCity").textContent = city;
+        document.getElementById("previewAge").textContent = age
+          ? `Age: ${age}`
+          : "Age: –";
+        document.getElementById("previewGender").textContent = gender || "–";
+      }
+      ["donorName", "donorCity", "donorAge", "donorGender"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updatePreview);
+      });
+
+      // ── REGISTRATION FORM ──────────────────────────────────────────
+      document.getElementById("registerBtn").addEventListener("click", () => {
+        const name = document.getElementById("donorName").value.trim();
+        const age = parseInt(document.getElementById("donorAge").value);
+        const gender = document.getElementById("donorGender").value;
+        const blood = document.getElementById("donorBlood").value;
+        const city = document.getElementById("donorCity").value.trim();
+        const phone = document.getElementById("donorPhone").value.trim();
+        let valid = true;
+
+        const setErr = (id, isErr) => {
+          const el = document.getElementById(id);
+          el.classList.toggle("has-error", isErr);
+          el.classList.toggle(
+            "success",
+            !isErr && el.querySelector("input,select")?.value,
+          );
+          if (!isErr && valid) valid = true;
+          if (isErr) valid = false;
+        };
+
+        setErr("f-name", !name);
+        setErr("f-age", !age || age < 18 || age > 65);
+        setErr("f-gender", !gender);
+        document
+          .getElementById("f-blood")
+          .classList.toggle("has-error", !blood);
+        document.getElementById("bloodError").style.display = blood
+          ? "none"
+          : "block";
+        if (!blood) valid = false;
+        setErr("f-city", !city);
+        setErr("f-phone", !phone || phone.length < 8);
+
+        if (!valid) {
+          showToast(
+            "⚠️",
+            "Validation Error",
+            "Please fill all required fields.",
+            "var(--warn)",
+          );
+          return;
+        }
+
+        // Add to DB
+        const newDonor = {
+          id: Date.now(),
+          name,
+          age,
+          gender,
+          blood,
+          city,
+          phone,
+          available: true,
+          donations: 0,
+          lastDonated: "First time",
+        };
+        donorDB.unshift(newDonor);
+        renderDonors(donorDB);
+        showToast(
+          "🎉",
+          "Welcome to BloodLink!",
+          `${name}, you're now registered as a donor!`,
+          "var(--success)",
+        );
+
+        // Reset
+        ["donorName", "donorAge", "donorCity", "donorPhone"].forEach(
+          (id) => (document.getElementById(id).value = ""),
+        );
+        document.getElementById("donorGender").value = "";
+        document.getElementById("donorBlood").value = "";
+        document
+          .querySelectorAll(".blood-btn")
+          .forEach((b) => b.classList.remove("selected"));
+        ["f-name", "f-age", "f-gender", "f-city", "f-phone"].forEach((id) =>
+          document.getElementById(id).classList.remove("success"),
+        );
+        updatePreview();
+
+        // Scroll to donors
+        setTimeout(() => scrollTo("#donors"), 600);
+      });
+
+      // ── LIVE REQUESTS ──────────────────────────────────────────────
+      const liveRequestData = [
+        {
+          blood: "AB−",
+          hospital: "KEM Hospital",
+          city: "Mumbai",
+          urgency: "critical",
+        },
+        {
+          blood: "O+",
+          hospital: "Apollo, Delhi",
+          city: "Delhi",
+          urgency: "urgent",
+        },
+        {
+          blood: "B−",
+          hospital: "Fortis, Bengaluru",
+          city: "Bengaluru",
+          urgency: "critical",
+        },
+        {
+          blood: "A+",
+          hospital: "Lilavati, Mumbai",
+          city: "Mumbai",
+          urgency: "moderate",
+        },
+        {
+          blood: "O−",
+          hospital: "AIIMS, Delhi",
+          city: "Delhi",
+          urgency: "critical",
+        },
+      ];
+      function renderLiveRequests() {
+        const el = document.getElementById("liveRequestList");
+        el.innerHTML = liveRequestData
+          .map(
+            (r) => `
+    <div class="request-item">
+      <div class="req-blood">${r.blood}</div>
+      <div class="req-info">
+        <div class="req-hospital">${r.hospital}</div>
+        <div class="req-location">📍 ${r.city}</div>
+      </div>
+      <div class="req-urgency ${r.urgency === "moderate" ? "moderate" : "urgent"}">
+        ${r.urgency === "critical" ? "Critical" : r.urgency === "urgent" ? "Urgent" : "Moderate"}
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+      renderLiveRequests();
+
+      // Simulate live updates
+      setInterval(() => {
+        const newReq = {
+          blood: bloodGroups[Math.floor(Math.random() * bloodGroups.length)],
+          hospital: [
+            "City Hospital",
+            "Medanta",
+            "Apollo",
+            "Max Care",
+            "Manipal",
+          ][Math.floor(Math.random() * 5)],
+          city: randEl(cities),
+          urgency: ["critical", "urgent", "moderate"][
+            Math.floor(Math.random() * 3)
+          ],
+        };
+        liveRequestData.unshift(newReq);
+        if (liveRequestData.length > 6) liveRequestData.pop();
+        renderLiveRequests();
+        showToast(
+          "🚨",
+          "New Emergency",
+          `${newReq.blood} needed at ${newReq.hospital}`,
+          "var(--red)",
+        );
+      }, 18000);
+
+      // ── EMERGENCY FORM ────────────────────────────────────────────
+      document.getElementById("emergencyBtn").addEventListener("click", () => {
+        const fields = [
+          {
+            id: "ePatient",
+            fid: "ef-patient",
+            test: (v) => v.trim().length > 1,
+          },
+          { id: "eBlood", fid: "ef-blood", test: (v) => !!v },
+          { id: "eUnits", fid: "ef-units", test: (v) => v >= 1 && v <= 20 },
+          {
+            id: "eHospital",
+            fid: "ef-hospital",
+            test: (v) => v.trim().length > 2,
+          },
+          { id: "eCity", fid: "ef-city", test: (v) => v.trim().length > 1 },
+          { id: "eUrgency", fid: "ef-urgency", test: (v) => !!v },
+          {
+            id: "eContact",
+            fid: "ef-contact",
+            test: (v) => v.trim().length >= 8,
+          },
+        ];
+        let valid = true;
+        fields.forEach((f) => {
+          const val = document.getElementById(f.id).value;
+          const ok = f.test(val);
+          document.getElementById(f.fid).classList.toggle("has-error", !ok);
+          if (!ok) valid = false;
+        });
+        if (!valid) {
+          showToast(
+            "⚠️",
+            "Form Incomplete",
+            "Please fill all required fields.",
+            "var(--warn)",
+          );
+          return;
+        }
+
+        const blood = document.getElementById("eBlood").value;
+        const hospital = document.getElementById("eHospital").value;
+        const city = document.getElementById("eCity").value;
+        const urgency = document.getElementById("eUrgency").value;
+
+        // Add to live requests
+        liveRequestData.unshift({ blood, hospital, city, urgency });
+        if (liveRequestData.length > 6) liveRequestData.pop();
+        renderLiveRequests();
+
+        showToast(
+          "🚨",
+          "Emergency Alert Sent!",
+          `${blood} donors in ${city} are being notified now!`,
+          "var(--red)",
+        );
+        setTimeout(
+          () =>
+            showToast(
+              "📲",
+              "3 Donors Alerted",
+              `Compatible donors found near ${city}`,
+              "var(--success)",
+            ),
+          2500,
+        );
+
+        // Reset
+        [
+          "ePatient",
+          "eBlood",
+          "eUnits",
+          "eHospital",
+          "eCity",
+          "eUrgency",
+          "eContact",
+          "eNotes",
+        ].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        fields.forEach((f) =>
+          document.getElementById(f.fid).classList.remove("has-error"),
+        );
+      });
+
+      // ── TOAST SYSTEM ──────────────────────────────────────────────
+      function showToast(icon, title, sub, color = "var(--red)") {
+        const tc = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div class="toast-text">
+      <div class="toast-title">${title}</div>
+      <div class="toast-sub">${sub}</div>
+    </div>
+    <div class="toast-bar" style="background:${color}"></div>
+  `;
+        // Limit toasts
+        if (tc.children.length >= 4) tc.removeChild(tc.firstChild);
+        tc.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add("removing");
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+
+      // ── DONOR MAP CANVAS ──────────────────────────────────────────
+      const mapCanvas = document.getElementById("donorMap");
+      const mCtx = mapCanvas.getContext("2d");
+      const mapDots = [];
+      function resizeMap() {
+        mapCanvas.width = mapCanvas.offsetWidth;
+        mapCanvas.height = mapCanvas.offsetHeight;
+      }
+      window.addEventListener("resize", () => {
+        resizeMap();
+        drawMap();
+      });
+      resizeMap();
+
+      // Generate random map dots
+      for (let i = 0; i < 60; i++) {
+        mapDots.push({
+          x: 0.1 + Math.random() * 0.8,
+          y: 0.1 + Math.random() * 0.8,
+          type: Math.random() > 0.2 ? "donor" : "request",
+          available: Math.random() > 0.3,
+          pulse: Math.random() * Math.PI * 2,
+          r: Math.random() * 3 + 3,
+        });
+      }
+      function drawMap() {
+        const W = mapCanvas.width,
+          H = mapCanvas.height;
+        mCtx.clearRect(0, 0, W, H);
+        // Background
+        const grd = mCtx.createRadialGradient(
+          W / 2,
+          H / 2,
+          0,
+          W / 2,
+          H / 2,
+          W / 2,
+        );
+        grd.addColorStop(0, "rgba(30,8,12,.9)");
+        grd.addColorStop(1, "rgba(10,6,8,.98)");
+        mCtx.fillStyle = grd;
+        mCtx.fillRect(0, 0, W, H);
+        // Grid lines
+        mCtx.strokeStyle = "rgba(232,25,44,.05)";
+        mCtx.lineWidth = 1;
+        for (let i = 0; i < 10; i++) {
+          mCtx.beginPath();
+          mCtx.moveTo((i * W) / 10, 0);
+          mCtx.lineTo((i * W) / 10, H);
+          mCtx.stroke();
+          mCtx.beginPath();
+          mCtx.moveTo(0, (i * H) / 10);
+          mCtx.lineTo(W, (i * H) / 10);
+          mCtx.stroke();
+        }
+        // Connections
+        mCtx.strokeStyle = "rgba(232,25,44,.08)";
+        for (let i = 0; i < mapDots.length; i++)
+          for (let j = i + 1; j < mapDots.length; j++) {
+            const a = mapDots[i],
+              b = mapDots[j];
+            const d = Math.hypot((a.x - b.x) * W, (a.y - b.y) * H);
+            if (d < 120) {
+              mCtx.globalAlpha = (1 - d / 120) * 0.5;
+              mCtx.beginPath();
+              mCtx.moveTo(a.x * W, a.y * H);
+              mCtx.lineTo(b.x * W, b.y * H);
+              mCtx.stroke();
+            }
+          }
+        mCtx.globalAlpha = 1;
+        // Dots
+        mapDots.forEach((dot) => {
+          const x = dot.x * W,
+            y = dot.y * H;
+          const p = (Math.sin(dot.pulse) + 1) / 2;
+          if (dot.type === "request") {
+            // Pulse ring
+            mCtx.beginPath();
+            mCtx.arc(x, y, dot.r + 8 + p * 8, 0, Math.PI * 2);
+            mCtx.strokeStyle = "rgba(255,159,67," + 0.3 * (1 - p) + ")";
+            mCtx.lineWidth = 1;
+            mCtx.stroke();
+            mCtx.fillStyle = "#FF9F43";
+          } else {
+            mCtx.fillStyle = dot.available
+              ? "rgba(232,25,44,.9)"
+              : "rgba(140,115,117,.5)";
+          }
+          if (dot.available && dot.type === "donor") {
+            mCtx.beginPath();
+            mCtx.arc(x, y, dot.r + 4 + p * 4, 0, Math.PI * 2);
+            mCtx.fillStyle = "rgba(232,25,44," + 0.15 * (1 - p) + ")";
+            mCtx.fill();
+          }
+          mCtx.beginPath();
+          mCtx.arc(x, y, dot.r, 0, Math.PI * 2);
+          mCtx.fillStyle =
+            dot.type === "request"
+              ? "#FF9F43"
+              : dot.available
+                ? "#E8192C"
+                : "#4a3a3c";
+          mCtx.fill();
+          dot.pulse += 0.03;
+        });
+      }
+      setInterval(drawMap, 30);
+      drawMap();
+
+      // ── INIT ──────────────────────────────────────────────────────
+      showToast(
+        "🩸",
+        "BloodLink Active",
+        "Network connected — donors standing by.",
+        "var(--red)",
+      );
+    </script>
+  </body>
+</html>
